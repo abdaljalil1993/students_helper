@@ -1,0 +1,62 @@
+<div class="row g-3">
+  <div class="col-12 col-xl-8">
+    <div class="card border-0 shadow-sm mb-3">
+      <div class="card-header bg-white fw-semibold">My Tickets Summary</div>
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr><th>ID</th><th>Title</th><th>Status</th><th>Category</th></tr>
+          </thead>
+          <tbody>
+            <% tickets.forEach((ticket) => { %>
+              <tr>
+                <td>#<%= ticket.id %></td>
+                <td><%= ticket.title %></td>
+                <td><span class="badge text-bg-secondary"><%= ticket.status %></span></td>
+                <td><%= ticket.category %></td>
+              </tr>
+            <% }) %>
+            <% if (!tickets.length) { %><tr><td colspan="4" class="text-center text-secondary">No tickets found</td></tr><% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-3">
+      <div class="card-header bg-white fw-semibold">Active Appointments</div>
+      <ul class="list-group list-group-flush">
+        <% appointments.forEach((appointment) => { %>
+          <li class="list-group-item d-flex justify-content-between">
+            <span><%= new Date(appointment.appointmentDate).toLocaleString() %> with <%= appointment.staff.fullName %></span>
+            <span class="badge text-bg-warning"><%= appointment.status %></span>
+          </li>
+        <% }) %>
+        <% if (!appointments.length) { %><li class="list-group-item text-secondary">No appointments</li><% } %>
+      </ul>
+    </div>
+  </div>
+
+  <div class="col-12 col-xl-4">
+    <div class="card border-0 shadow-sm mb-3">
+      <div class="card-header bg-white fw-semibold">Latest Announcements</div>
+      <ul class="list-group list-group-flush">
+        <% announcements.forEach((item) => { %>
+          <li class="list-group-item">
+            <div class="fw-semibold"><%= item.title %></div>
+            <small class="text-secondary"><%= item.priority %></small>
+          </li>
+        <% }) %>
+      </ul>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white fw-semibold">Notifications</div>
+      <ul class="list-group list-group-flush">
+        <% notifications.forEach((n) => { %>
+          <li class="list-group-item <%= n.isRead ? '' : 'list-group-item-info' %>"><%= n.message %></li>
+        <% }) %>
+        <% if (!notifications.length) { %><li class="list-group-item text-secondary">No notifications</li><% } %>
+      </ul>
+    </div>
+  </div>
+</div>

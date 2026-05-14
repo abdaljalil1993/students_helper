@@ -1,0 +1,24 @@
+<div class="card border-0 shadow-sm">
+  <div class="card-body">
+    <h2 class="h4 mb-3">Create Administrative Request</h2>
+    <form method="post" action="/requests" class="vstack gap-3">
+      <div>
+        <label class="form-label">Request Type</label>
+        <select class="form-select" name="type" required>
+          <% Object.keys(requestTypes).forEach((key) => { %>
+            <option value="<%= requestTypes[key] %>"><%= requestTypes[key] %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div>
+        <label class="form-label">Description</label>
+        <textarea class="form-control" rows="4" name="description" required></textarea>
+      </div>
+      <div>
+        <label class="form-label">Attachment URL (optional)</label>
+        <input class="form-control" type="text" name="attachment" />
+      </div>
+      <button class="btn btn-primary" type="submit">Submit Request</button>
+    </form>
+  </div>
+</div>

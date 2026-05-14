@@ -1,0 +1,43 @@
+<h2 class="h4 mb-3">Admin Module Management</h2>
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white fw-semibold">Tickets</div>
+      <ul class="list-group list-group-flush">
+        <% tickets.slice(0, 8).forEach((t) => { %>
+          <li class="list-group-item">#<%= t.id %> - <%= t.title %> (<%= t.status %>)</li>
+        <% }) %>
+      </ul>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white fw-semibold">FAQs</div>
+      <ul class="list-group list-group-flush">
+        <% faqs.slice(0, 8).forEach((f) => { %>
+          <li class="list-group-item"><%= f.question %></li>
+        <% }) %>
+      </ul>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white fw-semibold">Requests</div>
+      <ul class="list-group list-group-flush">
+        <% requests.slice(0, 8).forEach((r) => { %>
+          <li class="list-group-item">#<%= r.id %> - <%= r.type %> (<%= r.status %>)</li>
+        <% }) %>
+      </ul>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white fw-semibold">Announcements</div>
+      <ul class="list-group list-group-flush">
+        <% announcements.slice(0, 8).forEach((a) => { %>
+          <li class="list-group-item"><%= a.title %> - <%= a.priority %></li>
+        <% }) %>
+      </ul>
+    </div>
+  </div>
+</div>

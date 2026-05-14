@@ -1,0 +1,34 @@
+<div class="card border-0 shadow-sm">
+  <div class="card-body">
+    <h2 class="h4 mb-3">Publish Announcement</h2>
+    <form method="post" action="/announcements" class="vstack gap-3">
+      <div>
+        <label class="form-label">Title</label>
+        <input class="form-control" name="title" required />
+      </div>
+      <div>
+        <label class="form-label">Content</label>
+        <textarea class="form-control" rows="5" name="content" required></textarea>
+      </div>
+      <div class="row g-2">
+        <div class="col-md-6">
+          <label class="form-label">Target Audience</label>
+          <select class="form-select" name="targetAudience">
+            <% Object.keys(audiences).forEach((key) => { %>
+              <option value="<%= audiences[key] %>"><%= audiences[key] %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Priority</label>
+          <select class="form-select" name="priority">
+            <% Object.keys(priorities).forEach((key) => { %>
+              <option value="<%= priorities[key] %>"><%= priorities[key] %></option>
+            <% }) %>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-primary" type="submit">Publish</button>
+    </form>
+  </div>
+</div>

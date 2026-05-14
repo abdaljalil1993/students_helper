@@ -1,0 +1,22 @@
+<div class="card border-0 shadow-sm">
+  <div class="card-header bg-white fw-semibold">FAQ Chatbot</div>
+  <div class="card-body">
+    <div class="chat-box border rounded p-3 mb-3">
+      <% if (!messages.length) { %>
+        <p class="text-secondary mb-0">Ask a question to get help from FAQ knowledge base.</p>
+      <% } %>
+      <% messages.forEach((m) => { %>
+        <div class="mb-2 <%= m.role === 'user' ? 'text-end' : 'text-start' %>">
+          <span class="d-inline-block px-3 py-2 rounded <%= m.role === 'user' ? 'bg-primary text-white' : 'bg-light' %>">
+            <%= m.text %>
+          </span>
+        </div>
+      <% }) %>
+    </div>
+
+    <form method="post" action="/chatbot" class="d-flex gap-2">
+      <input class="form-control" name="question" placeholder="Type your question" required />
+      <button class="btn btn-primary">Send</button>
+    </form>
+  </div>
+</div>

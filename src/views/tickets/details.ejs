@@ -1,0 +1,46 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="h4 mb-0">Ticket #<%= ticket.id %></h2>
+  <a href="/tickets" class="btn btn-outline-secondary">Back</a>
+</div>
+
+<div class="card border-0 shadow-sm mb-3">
+  <div class="card-body">
+    <h3 class="h5"><%= ticket.title %></h3>
+    <p class="text-secondary mb-2"><%= ticket.description %></p>
+    <div class="d-flex gap-2">
+      <span class="badge text-bg-secondary"><%= ticket.status %></span>
+      <span class="badge text-bg-light"><%= ticket.category %></span>
+    </div>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-3">
+  <div class="card-header bg-white fw-semibold">Responses</div>
+  <ul class="list-group list-group-flush">
+    <% (ticket.responses || []).forEach((r) => { %>
+      <li class="list-group-item">
+        <div class="fw-semibold"><%= r.author.fullName %></div>
+        <div><%= r.message %></div>
+        <small class="text-secondary"><%= new Date(r.createdAt).toLocaleString() %></small>
+      </li>
+    <% }) %>
+    <% if (!(ticket.responses || []).length) { %><li class="list-group-item text-secondary">No responses yet.</li><% } %>
+  </ul>
+</div>
+
+<% if (isStaffView) { %>
+  <div class="card border-0 shadow-sm">
+    <div class="card-body">
+      <h4 class="h6 mb-3">Update Ticket</h4>
+      <form method="post" action="/tickets/<%= ticket.id %>/update" class="vstack gap-2">
+        <select name="status" class="form-select" required>
+          <% Object.keys(statuses).forEach((key) => { %>
+            <option value="<%= statuses[key] %>" <%= statuses[key] === ticket.status ? 'selected' : '' %>><%= statuses[key] %></option>
+          <% }) %>
+        </select>
+        <textarea name="responseMessage" class="form-control" rows="3" placeholder="Response message"></textarea>
+        <button class="btn btn-primary" type="submit">Save Changes</button>
+      </form>
+    </div>
+  </div>
+<% } %>

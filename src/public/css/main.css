@@ -1,0 +1,65 @@
+:root {
+  --surface: #f4f7fb;
+  --ink: #12223d;
+  --brand: #0a6c74;
+  --sidebar: #0e1d34;
+}
+
+body {
+  color: var(--ink);
+  background: radial-gradient(circle at top right, #eef6ff, var(--surface));
+}
+
+.auth-body {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #083d77, #0a6c74);
+}
+
+.auth-body .card {
+  border-radius: 1rem;
+}
+
+.app-body .sidebar {
+  width: 250px;
+  min-height: 100vh;
+  background: linear-gradient(180deg, var(--sidebar), #162d52);
+}
+
+.nav-link {
+  border-radius: 0.5rem;
+}
+
+.nav-link:hover {
+  background-color: rgba(255, 255, 255, 0.15);
+}
+
+.card {
+  border-radius: 0.9rem;
+}
+
+.card-stat {
+  border-left: 4px solid var(--brand);
+}
+
+.chat-box {
+  min-height: 220px;
+  max-height: 400px;
+  overflow-y: auto;
+  background: #fff;
+}
+
+@media (max-width: 992px) {
+  .app-body .sidebar {
+    width: 90px;
+    overflow: hidden;
+  }
+
+  .app-body .sidebar a,
+  .app-body .sidebar small {
+    font-size: 0;
+  }
+
+  .app-body .sidebar a::first-letter {
+    font-size: 1rem;
+  }
+}

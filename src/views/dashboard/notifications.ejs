@@ -1,0 +1,23 @@
+<div class="card border-0 shadow-sm">
+  <div class="card-header bg-white fw-semibold">My Notifications</div>
+  <div class="card-body p-0">
+    <table class="table mb-0">
+      <thead><tr><th>Message</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        <% notifications.forEach((n) => { %>
+          <tr>
+            <td><%= n.message %></td>
+            <td><span class="badge <%= n.isRead ? 'text-bg-secondary' : 'text-bg-info' %>"><%= n.isRead ? 'Read' : 'Unread' %></span></td>
+            <td>
+              <% if (!n.isRead) { %>
+                <form method="post" action="/notifications/<%= n.id %>/read">
+                  <button class="btn btn-sm btn-outline-primary">Mark as Read</button>
+                </form>
+              <% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
