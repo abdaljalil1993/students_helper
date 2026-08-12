@@ -1,31 +1,34 @@
 <div class="d-flex justify-content-between align-items-center mb-3">
-  <h2 class="h4 mb-0">Appointments</h2>
+  <div>
+    <h2 class="h4 mb-1">المواعيد</h2>
+    <p class="interface-note mb-0">هذه الواجهة لمتابعة المواعيد الأكاديمية وتحديث حالتها حسب الصلاحيات.</p>
+  </div>
   <% if (currentUser && currentUser.role === 'STUDENT') { %>
-    <a href="/appointments/new" class="btn btn-primary">Book Appointment</a>
+    <a href="/appointments/new" class="btn btn-primary">حجز موعد</a>
   <% } %>
 </div>
 
 <div class="card border-0 shadow-sm">
   <div class="table-responsive">
     <table class="table table-hover mb-0">
-      <thead><tr><th>ID</th><th>Date</th><th>Student</th><th>Staff</th><th>Status</th><th>Action</th></tr></thead>
+      <thead><tr><th>المعرف</th><th>التاريخ</th><th>الطالب</th><th>الموظف</th><th>الحالة</th><th>الإجراء</th></tr></thead>
       <tbody>
         <% appointments.forEach((appointment) => { %>
           <tr>
             <td>#<%= appointment.id %></td>
-            <td><%= new Date(appointment.appointmentDate).toLocaleString() %></td>
+            <td><%= new Date(appointment.appointmentDate).toLocaleString('ar-EG') %></td>
             <td><%= appointment.student.fullName %></td>
             <td><%= appointment.staff.fullName %></td>
-            <td><span class="badge text-bg-secondary"><%= appointment.status %></span></td>
+            <td><span class="badge text-bg-secondary"><%= tLabel(appointment.status) %></span></td>
             <td>
               <% if (currentUser && currentUser.role !== 'STUDENT') { %>
                 <form method="post" action="/appointments/<%= appointment.id %>/status" class="d-flex gap-2">
                   <select class="form-select form-select-sm" name="status">
                     <% Object.keys(statuses).forEach((key) => { %>
-                      <option value="<%= statuses[key] %>" <%= statuses[key] === appointment.status ? 'selected' : '' %>><%= statuses[key] %></option>
+                      <option value="<%= statuses[key] %>" <%= statuses[key] === appointment.status ? 'selected' : '' %>><%= tLabel(statuses[key]) %></option>
                     <% }) %>
                   </select>
-                  <button class="btn btn-sm btn-outline-primary">Save</button>
+                  <button class="btn btn-sm btn-outline-primary">حفظ</button>
                 </form>
               <% } %>
             </td>

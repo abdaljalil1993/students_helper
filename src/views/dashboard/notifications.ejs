@@ -1,17 +1,20 @@
 <div class="card border-0 shadow-sm">
-  <div class="card-header bg-white fw-semibold">My Notifications</div>
+  <div class="card-header bg-white fw-semibold">إشعاراتي</div>
   <div class="card-body p-0">
+    <div class="px-3 pt-3">
+      <p class="interface-note mb-0">هذه الواجهة تعرض تنبيهات النظام المهمة وتساعدك على متابعة ما هو جديد.</p>
+    </div>
     <table class="table mb-0">
-      <thead><tr><th>Message</th><th>Status</th><th></th></tr></thead>
+      <thead><tr><th>الرسالة</th><th>الحالة</th><th></th></tr></thead>
       <tbody>
         <% notifications.forEach((n) => { %>
           <tr>
             <td><%= n.message %></td>
-            <td><span class="badge <%= n.isRead ? 'text-bg-secondary' : 'text-bg-info' %>"><%= n.isRead ? 'Read' : 'Unread' %></span></td>
+            <td><span class="badge <%= n.isRead ? 'text-bg-secondary' : 'text-bg-info' %>"><%= n.isRead ? 'مقروءة' : 'غير مقروءة' %></span></td>
             <td>
               <% if (!n.isRead) { %>
                 <form method="post" action="/notifications/<%= n.id %>/read">
-                  <button class="btn btn-sm btn-outline-primary">Mark as Read</button>
+                  <button class="btn btn-sm btn-outline-primary">تحديد كمقروءة</button>
                 </form>
               <% } %>
             </td>

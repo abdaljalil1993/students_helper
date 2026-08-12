@@ -1,11 +1,15 @@
 import { NextFunction, Request, Response } from "express";
+import { NotificationRepository } from "../repositories/NotificationRepository";
 import { UserRole } from "../entities/enums";
 import { verifyJwt } from "../utils/jwt";
 
-export function attachCurrentUser(req: Request, res: Response, next: NextFunction) {
+const notificationRepository = new NotificationRepository();
+
+export async function attachCurrentUser(req: Request, res: Response, next: NextFunction) {
   const token = req.cookies?.token;
   if (!token) {
     res.locals.currentUser = null;
+    res.locals.unreadNotificationsCount = 0;
     return next();
   }
 
@@ -13,9 +17,11 @@ export function attachCurrentUser(req: Request, res: Response, next: NextFunctio
     const payload = verifyJwt(token);
     req.user = payload;
     res.locals.currentUser = payload;
+    res.locals.unreadNotificationsCount = await notificationRepository.countUnread(payload.id);
   } catch {
     res.clearCookie("token");
     res.locals.currentUser = null;
+    res.locals.unreadNotificationsCount = 0;
   }
 
   return next();
@@ -35,7 +41,7 @@ export function requireWebRoles(...roles: UserRole[]) {
     }
     if (!roles.includes(req.user.role)) {
       return res.status(403).render("dashboard/forbidden", {
-        title: "Forbidden",
+        title: "الوصول مرفوض",
       });
     }
     return next();

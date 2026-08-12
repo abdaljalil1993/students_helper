@@ -1,20 +1,24 @@
 <div class="d-flex justify-content-between align-items-center mb-3">
-  <h2 class="h4 mb-0">Frequently Asked Questions</h2>
+  <div>
+    <h2 class="h4 mb-1">الأسئلة الشائعة</h2>
+    <p class="interface-note mb-0">هذه الواجهة تساعدك في الوصول السريع للإجابات الأكثر شيوعًا داخل الجامعة.</p>
+  </div>
 </div>
 
 <% if (currentUser && currentUser.role === 'STUDENT') { %>
   <div class="card border-0 shadow-sm mb-3">
     <div class="card-body">
-      <h3 class="h6 mb-3">Ask Administration a New Question</h3>
+      <h3 class="h6 mb-3">طرح سؤال جديد للإدارة</h3>
+      <p class="interface-note">يمكنك هنا إرسال سؤال جديد ليتم الرد عليه من قبل الإدارة.</p>
       <form method="post" action="/faq/questions" class="row g-2">
         <div class="col-md-3">
-          <input type="text" class="form-control" name="category" placeholder="Category" required />
+          <input type="text" class="form-control" name="category" placeholder="التصنيف" required />
         </div>
         <div class="col-md-7">
-          <input type="text" class="form-control" name="question" placeholder="Write your question" required />
+          <input type="text" class="form-control" name="question" placeholder="اكتب سؤالك" required />
         </div>
         <div class="col-md-2">
-          <button class="btn btn-primary w-100" type="submit">Send Question</button>
+          <button class="btn btn-primary w-100" type="submit">إرسال السؤال</button>
         </div>
       </form>
     </div>
@@ -24,19 +28,19 @@
 <% if (currentUser && currentUser.role === 'ADMIN') { %>
   <div class="card border-0 shadow-sm mb-3">
     <div class="card-body">
-      <h3 class="h6 mb-3">Add New FAQ</h3>
+      <h3 class="h6 mb-3">إضافة سؤال شائع جديد</h3>
       <form method="post" action="/faq" class="row g-2">
         <div class="col-md-4">
-          <input type="text" class="form-control" name="question" placeholder="Question" required />
+          <input type="text" class="form-control" name="question" placeholder="السؤال" required />
         </div>
         <div class="col-md-3">
-          <input type="text" class="form-control" name="category" placeholder="Category" required />
+          <input type="text" class="form-control" name="category" placeholder="التصنيف" required />
         </div>
         <div class="col-md-4">
-          <input type="text" class="form-control" name="answer" placeholder="Answer" required />
+          <input type="text" class="form-control" name="answer" placeholder="الإجابة" required />
         </div>
         <div class="col-md-1">
-          <button class="btn btn-primary w-100" type="submit">Add</button>
+          <button class="btn btn-primary w-100" type="submit">إضافة</button>
         </div>
       </form>
     </div>
@@ -45,23 +49,23 @@
   <% if (pendingFAQs && pendingFAQs.length) { %>
     <div class="card border-0 shadow-sm mb-3">
       <div class="card-body">
-        <h3 class="h6 mb-3">Pending Student Questions</h3>
+        <h3 class="h6 mb-3">أسئلة الطلبة المعلّقة</h3>
         <div class="table-responsive">
           <table class="table table-hover mb-0">
             <thead>
-              <tr><th>Question</th><th>Category</th><th>Asked By</th><th>Answer</th></tr>
+              <tr><th>السؤال</th><th>التصنيف</th><th>السائل</th><th>الإجابة</th></tr>
             </thead>
             <tbody>
               <% pendingFAQs.forEach((p) => { %>
                 <tr>
                   <td><%= p.question %></td>
-                  <td><%= p.category %></td>
-                  <td><%= p.askedByName || 'Student' %></td>
+                  <td><%= tLabel(p.category) %></td>
+                  <td><%= p.askedByName || 'طالب' %></td>
                   <td>
                     <form method="post" action="/faq/<%= p.id %>/answer" class="d-flex gap-2">
-                      <input class="form-control form-control-sm" name="answer" placeholder="Write answer" required />
+                      <input class="form-control form-control-sm" name="answer" placeholder="اكتب الإجابة" required />
                       <input class="form-control form-control-sm" name="category" value="<%= p.category %>" style="max-width: 160px;" />
-                      <button class="btn btn-sm btn-success" type="submit">Publish</button>
+                      <button class="btn btn-sm btn-success" type="submit">نشر</button>
                     </form>
                   </td>
                 </tr>
@@ -75,16 +79,16 @@
 <% } %>
 
 <form class="row g-2 mb-3" method="get" action="/faq">
-  <div class="col-md-6"><input type="text" class="form-control" name="q" placeholder="Search FAQs" value="<%= search %>" /></div>
+  <div class="col-md-6"><input type="text" class="form-control" name="q" placeholder="ابحث في الأسئلة الشائعة" value="<%= search %>" /></div>
   <div class="col-md-4">
     <select class="form-select" name="category">
-      <option value="">All Categories</option>
+      <option value="">جميع التصنيفات</option>
       <% categories.forEach((cat) => { %>
-        <option value="<%= cat %>" <%= cat === category ? 'selected' : '' %>><%= cat %></option>
+        <option value="<%= cat %>" <%= cat === category ? 'selected' : '' %>><%= tLabel(cat) %></option>
       <% }) %>
     </select>
   </div>
-  <div class="col-md-2"><button class="btn btn-primary w-100" type="submit">Filter</button></div>
+  <div class="col-md-2"><button class="btn btn-primary w-100" type="submit">تصفية</button></div>
 </form>
 
 <div class="accordion" id="faqAccordion">
@@ -92,7 +96,7 @@
     <div class="accordion-item mb-2 border rounded-3">
       <h2 class="accordion-header">
         <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq-<%= idx %>">
-          <span><%= faq.question %> <small class="text-secondary">(<%= faq.category %>)</small></span>
+          <span><%= faq.question %> <small class="text-secondary">(<%= tLabel(faq.category) %>)</small></span>
         </button>
       </h2>
       <div id="faq-<%= idx %>" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
@@ -111,16 +115,16 @@
                 <input class="form-control" name="answer" value="<%= faq.answer %>" required />
               </div>
               <div class="col-md-2 d-flex gap-2">
-                <button class="btn btn-outline-primary w-100" type="submit">Update</button>
+                <button class="btn btn-outline-primary w-100" type="submit">تحديث</button>
               </div>
             </form>
-            <form method="post" action="/faq/<%= faq.id %>/delete" onsubmit="return confirm('Delete this FAQ?')">
-              <button class="btn btn-outline-danger btn-sm" type="submit">Delete</button>
+            <form method="post" action="/faq/<%= faq.id %>/delete" onsubmit="return confirm('هل تريد حذف هذا السؤال؟')">
+              <button class="btn btn-outline-danger btn-sm" type="submit">حذف</button>
             </form>
           <% } %>
         </div>
       </div>
     </div>
   <% }) %>
-  <% if (!faqs.length) { %><p class="text-secondary">No FAQs found.</p><% } %>
+  <% if (!faqs.length) { %><p class="text-secondary">لا توجد أسئلة مطابقة.</p><% } %>
 </div>

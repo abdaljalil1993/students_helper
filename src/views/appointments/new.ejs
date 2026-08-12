@@ -1,24 +1,25 @@
 <div class="card border-0 shadow-sm">
   <div class="card-body">
-    <h2 class="h4 mb-3">Book Appointment</h2>
+    <h2 class="h4 mb-2">حجز موعد</h2>
+    <p class="interface-note">هذه الواجهة لحجز موعد مع أحد أعضاء الإدارة أو فريق الخدمات الطلابية.</p>
     <form method="post" action="/appointments" class="vstack gap-3">
       <div>
-        <label class="form-label">Staff Member</label>
+        <label class="form-label">عضو الإدارة</label>
         <select class="form-select" name="staffId" required>
           <% staffUsers.forEach((user) => { %>
-            <option value="<%= user.id %>"><%= user.fullName %> (<%= user.role %>)</option>
+            <option value="<%= user.id %>"><%= user.fullName %> (<%= tLabel(user.role) %>)</option>
           <% }) %>
         </select>
       </div>
       <div>
-        <label class="form-label">Date & Time</label>
-        <input class="form-control" type="datetime-local" name="appointmentDate" required />
+        <label class="form-label">التاريخ والوقت</label>
+        <input class="form-control" type="date" name="appointmentDate" required />
       </div>
       <div>
-        <label class="form-label">Reason</label>
+        <label class="form-label">سبب الموعد</label>
         <textarea class="form-control" name="reason" rows="4" required></textarea>
       </div>
-      <button class="btn btn-primary">Submit</button>
+      <button class="btn btn-primary">إرسال</button>
     </form>
   </div>
 </div>

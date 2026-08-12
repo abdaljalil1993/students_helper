@@ -16,6 +16,10 @@ export class NotificationRepository {
     return this.repo.find({ where: { user: { id: userId } }, order: { createdAt: "DESC" } });
   }
 
+  countUnread(userId: number) {
+    return this.repo.count({ where: { user: { id: userId }, isRead: false } });
+  }
+
   async markAsRead(id: number, userId: number) {
     const notification = await this.repo.findOne({ where: { id, user: { id: userId } } });
     if (!notification) {

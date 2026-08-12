@@ -10,6 +10,7 @@ import routes from "./routes";
 import webRoutes from "./routes/web.routes";
 import { flashMiddleware } from "./middlewares/flash.middleware";
 import { errorHandler, notFound } from "./middlewares/error.middleware";
+import { toArabicLabel } from "./utils/displayLabels";
 
 export const app = express();
 
@@ -43,10 +44,14 @@ app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ extended: true }));
 app.use(morgan("dev"));
 app.use(flashMiddleware);
+app.use((_req, res, next) => {
+  res.locals.tLabel = toArabicLabel;
+  next();
+});
 app.use(express.static(path.join(__dirname, "public")));
 
 app.get("/health", (_req, res) => {
-  res.json({ success: true, message: "University Support API is running" });
+  res.json({ success: true, message: "واجهة برمجة نظام الدعم تعمل بنجاح" });
 });
 
 app.use(webRoutes);

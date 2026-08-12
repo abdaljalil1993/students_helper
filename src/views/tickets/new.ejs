@@ -1,13 +1,14 @@
 <div class="card border-0 shadow-sm">
   <div class="card-body">
-    <h2 class="h4 mb-3">Create Support Ticket</h2>
+    <h2 class="h4 mb-2">إنشاء تذكرة دعم</h2>
+    <p class="interface-note">هذه الواجهة تتيح لك إرسال مشكلة أو استفسار ليقوم فريق الدعم بمتابعته.</p>
     <form method="post" action="/tickets" class="vstack gap-3">
       <div>
-        <label class="form-label">Title</label>
+        <label class="form-label">العنوان</label>
         <input type="text" name="title" class="form-control" required />
       </div>
       <div>
-        <label class="form-label">Category</label>
+        <label class="form-label">الفئة</label>
         <select name="category" class="form-select" required>
           <% Object.keys(categories).forEach((key) => { %>
             <option value="<%= categories[key] %>"><%= categories[key] %></option>
@@ -15,10 +16,10 @@
         </select>
       </div>
       <div>
-        <label class="form-label">Description</label>
+        <label class="form-label">الوصف</label>
         <textarea name="description" class="form-control" rows="5" required></textarea>
       </div>
-      <button class="btn btn-primary" type="submit">Submit Ticket</button>
+      <button class="btn btn-primary" type="submit">إرسال التذكرة</button>
     </form>
   </div>
 </div>

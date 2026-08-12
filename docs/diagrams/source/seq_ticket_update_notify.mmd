@@ -1,0 +1,19 @@
+sequenceDiagram
+  actor Staff as موظف/إدارة
+  participant Web as WebController
+  participant Ticket as TicketService
+  participant Repo as TicketRepository
+  participant Notify as NotificationService
+  participant NRepo as NotificationRepository
+  actor Student as الطالب
+
+  Staff->>Web: POST /tickets/:id/update
+  Web->>Ticket: updateTicket(...)
+  Ticket->>Repo: findById + save(update)
+  Repo-->>Ticket: ticket updated
+  Ticket->>Notify: createNotification(studentId, message)
+  Notify->>NRepo: save(notification)
+  NRepo-->>Notify: done
+  Web-->>Staff: نجاح العملية
+  Student->>Web: GET /notifications
+  Web-->>Student: إشعار بتحديث التذكرة

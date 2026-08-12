@@ -1,0 +1,17 @@
+sequenceDiagram
+  actor Staff as موظف/إدارة
+  participant Web as WebController
+  participant RequestS as RequestService
+  participant Repo as SupportRequestRepository
+  participant Notify as NotificationService
+  actor Student as الطالب
+
+  Staff->>Web: POST /requests/:id/status
+  Web->>RequestS: updateStatus(id, status)
+  RequestS->>Repo: findById + save
+  Repo-->>RequestS: request updated
+  RequestS->>Notify: createNotification(studentId, message)
+  Notify-->>RequestS: done
+  Web-->>Staff: تم تحديث الحالة
+  Student->>Web: GET /notifications
+  Web-->>Student: إشعار بحالة الطلب

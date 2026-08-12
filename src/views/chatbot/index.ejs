@@ -1,9 +1,10 @@
 <div class="card border-0 shadow-sm">
-  <div class="card-header bg-white fw-semibold">FAQ Chatbot</div>
+  <div class="card-header bg-white fw-semibold">المساعد الذكي للأسئلة الشائعة</div>
   <div class="card-body">
+    <p class="interface-note">هذه الواجهة تتيح لك طرح سؤال مباشر والحصول على إجابة سريعة من قاعدة المعرفة.</p>
     <div class="chat-box border rounded p-3 mb-3">
       <% if (!messages.length) { %>
-        <p class="text-secondary mb-0">Ask a question to get help from FAQ knowledge base.</p>
+        <p class="text-secondary mb-0">اكتب سؤالك للحصول على مساعدة فورية من قاعدة الأسئلة الشائعة.</p>
       <% } %>
       <% messages.forEach((m) => { %>
         <div class="mb-2 <%= m.role === 'user' ? 'text-end' : 'text-start' %>">
@@ -15,8 +16,8 @@
     </div>
 
     <form method="post" action="/chatbot" class="d-flex gap-2">
-      <input class="form-control" name="question" placeholder="Type your question" required />
-      <button class="btn btn-primary">Send</button>
+      <input class="form-control" name="question" placeholder="اكتب سؤالك هنا" required />
+      <button class="btn btn-primary">إرسال</button>
     </form>
   </div>
 </div>

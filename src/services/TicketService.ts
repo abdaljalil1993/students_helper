@@ -3,6 +3,7 @@ import { UserRepository } from "../repositories/UserRepository";
 import { ApiError } from "../utils/ApiError";
 import { TicketCategory, TicketStatus, UserRole } from "../entities/enums";
 import { NotificationService } from "./NotificationService";
+import { toArabicLabel } from "../utils/displayLabels";
 
 export class TicketService {
   private readonly ticketRepository = new TicketRepository();
@@ -28,7 +29,13 @@ export class TicketService {
       assignedTo: null,
     });
 
-    return this.ticketRepository.saveTicket(ticket);
+    const saved = await this.ticketRepository.saveTicket(ticket);
+    await this.notificationService.createNotification(
+      student.id,
+      `تم إنشاء التذكرة رقم #${saved.id} بنجاح، وحالتها الحالية ${toArabicLabel(saved.status)}.`
+    );
+
+    return saved;
   }
 
   getMyTickets(studentId: number) {
@@ -86,7 +93,7 @@ export class TicketService {
 
     await this.notificationService.createNotification(
       ticket.createdBy.id,
-      `Your ticket #${ticket.id} has been updated to ${updated.status}.`
+      `تم تحديث التذكرة رقم #${ticket.id} إلى الحالة ${toArabicLabel(updated.status)}.`
     );
 
     return this.ticketRepository.findById(updated.id);

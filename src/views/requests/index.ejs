@@ -1,29 +1,32 @@
 <div class="d-flex justify-content-between align-items-center mb-3">
-  <h2 class="h4 mb-0">Administrative Requests</h2>
-  <% if (!isStaffView) { %><a href="/requests/new" class="btn btn-primary">Create Request</a><% } %>
+  <div>
+    <h2 class="h4 mb-1">الطلبات الإدارية</h2>
+    <p class="interface-note mb-0">هذه الواجهة لمتابعة الطلبات الرسمية مثل الإفادات والمعاملات الإدارية.</p>
+  </div>
+  <% if (!isStaffView) { %><a href="/requests/new" class="btn btn-primary">إنشاء طلب</a><% } %>
 </div>
 
 <div class="card border-0 shadow-sm">
   <div class="table-responsive">
     <table class="table table-hover mb-0">
-      <thead><tr><th>ID</th><th>Student</th><th>Type</th><th>Description</th><th>Status</th><th>Action</th></tr></thead>
+      <thead><tr><th>المعرف</th><th>الطالب</th><th>النوع</th><th>الوصف</th><th>الحالة</th><th>الإجراء</th></tr></thead>
       <tbody>
         <% requests.forEach((r) => { %>
           <tr>
             <td>#<%= r.id %></td>
             <td><%= r.student ? r.student.fullName : '-' %></td>
-            <td><%= r.type %></td>
+            <td><%= tLabel(r.type) %></td>
             <td><%= r.description %></td>
-            <td><span class="badge text-bg-secondary"><%= r.status %></span></td>
+            <td><span class="badge text-bg-secondary"><%= tLabel(r.status) %></span></td>
             <td>
               <% if (isStaffView) { %>
                 <form method="post" action="/requests/<%= r.id %>/status" class="d-flex gap-2">
                   <select class="form-select form-select-sm" name="status">
                     <% Object.keys(statuses).forEach((key) => { %>
-                      <option value="<%= statuses[key] %>" <%= statuses[key] === r.status ? 'selected' : '' %>><%= statuses[key] %></option>
+                      <option value="<%= statuses[key] %>" <%= statuses[key] === r.status ? 'selected' : '' %>><%= tLabel(statuses[key]) %></option>
                     <% }) %>
                   </select>
-                  <button class="btn btn-sm btn-outline-primary">Save</button>
+                  <button class="btn btn-sm btn-outline-primary">حفظ</button>
                 </form>
               <% } %>
             </td>

@@ -3,6 +3,7 @@ import { UserRepository } from "../repositories/UserRepository";
 import { ApiError } from "../utils/ApiError";
 import { AppointmentStatus, UserRole } from "../entities/enums";
 import { NotificationService } from "./NotificationService";
+import { toArabicLabel } from "../utils/displayLabels";
 
 export class AppointmentService {
   private readonly appointmentRepository = new AppointmentRepository();
@@ -37,8 +38,12 @@ export class AppointmentService {
 
     const saved = await this.appointmentRepository.save(appointment);
     await this.notificationService.createNotification(
+      student.id,
+      `تم استلام طلب الموعد رقم #${saved.id} بتاريخ ${saved.appointmentDate.toLocaleString("ar-EG")}.`
+    );
+    await this.notificationService.createNotification(
       staff.id,
-      `New appointment request from ${student.fullName} for ${saved.appointmentDate.toISOString()}`
+      `لديك طلب موعد جديد من الطالب ${student.fullName} بتاريخ ${saved.appointmentDate.toLocaleString("ar-EG")}.`
     );
 
     return saved;
@@ -59,7 +64,7 @@ export class AppointmentService {
 
     await this.notificationService.createNotification(
       appointment.student.id,
-      `Your appointment #${appointment.id} is now ${status}.`
+      `تم تحديث الموعد رقم #${appointment.id} إلى الحالة ${toArabicLabel(status)}.`
     );
 
     return updated;

@@ -1,34 +1,35 @@
 <div class="card border-0 shadow-sm">
   <div class="card-body">
-    <h2 class="h4 mb-3">Publish Announcement</h2>
+    <h2 class="h4 mb-2">نشر إعلان</h2>
+    <p class="interface-note">هذه الواجهة مخصصة للإدارة لنشر إعلان يصل للفئة المستهدفة داخل الجامعة.</p>
     <form method="post" action="/announcements" class="vstack gap-3">
       <div>
-        <label class="form-label">Title</label>
+        <label class="form-label">العنوان</label>
         <input class="form-control" name="title" required />
       </div>
       <div>
-        <label class="form-label">Content</label>
+        <label class="form-label">المحتوى</label>
         <textarea class="form-control" rows="5" name="content" required></textarea>
       </div>
       <div class="row g-2">
         <div class="col-md-6">
-          <label class="form-label">Target Audience</label>
+          <label class="form-label">الفئة المستهدفة</label>
           <select class="form-select" name="targetAudience">
             <% Object.keys(audiences).forEach((key) => { %>
-              <option value="<%= audiences[key] %>"><%= audiences[key] %></option>
+              <option value="<%= audiences[key] %>"><%= tLabel(audiences[key]) %></option>
             <% }) %>
           </select>
         </div>
         <div class="col-md-6">
-          <label class="form-label">Priority</label>
+          <label class="form-label">الأولوية</label>
           <select class="form-select" name="priority">
             <% Object.keys(priorities).forEach((key) => { %>
-              <option value="<%= priorities[key] %>"><%= priorities[key] %></option>
+              <option value="<%= priorities[key] %>"><%= tLabel(priorities[key]) %></option>
             <% }) %>
           </select>
         </div>
       </div>
-      <button class="btn btn-primary" type="submit">Publish</button>
+      <button class="btn btn-primary" type="submit">نشر</button>
     </form>
   </div>
 </div>

@@ -6,8 +6,133 @@
 }
 
 body {
+  font-family: "Cairo", "Segoe UI", Tahoma, sans-serif;
   color: var(--ink);
   background: radial-gradient(circle at top right, #eef6ff, var(--surface));
+  text-align: right;
+}
+
+.landing-body {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 12% 12%, #6ee7f033, transparent 34%),
+    radial-gradient(circle at 88% 84%, #f59e0b2b, transparent 38%),
+    linear-gradient(135deg, #0b1f3b, #0a6c74);
+  overflow-x: hidden;
+}
+
+.landing-shell {
+  position: relative;
+  min-height: 100vh;
+}
+
+.landing-glow {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(48px);
+  pointer-events: none;
+  opacity: 0.45;
+}
+
+.landing-glow-top {
+  width: 340px;
+  height: 340px;
+  background: #38bdf8;
+  top: -80px;
+  left: -70px;
+}
+
+.landing-glow-bottom {
+  width: 320px;
+  height: 320px;
+  background: #f59e0b;
+  bottom: -90px;
+  right: -60px;
+}
+
+.landing-hero {
+  background: linear-gradient(145deg, #ffffffec, #f6fbffea);
+  border-radius: 1.25rem;
+  backdrop-filter: blur(8px);
+}
+
+.landing-kicker {
+  display: inline-block;
+  background: #0b1f3b;
+  color: #e9f6ff;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  padding: 0.35rem 0.9rem;
+}
+
+.landing-lead {
+  color: #2b4668;
+  line-height: 1.9;
+}
+
+.landing-main-btn {
+  background: linear-gradient(135deg, #0b1f3b, #115b7a);
+  color: #fff;
+  border: 0;
+}
+
+.landing-main-btn:hover {
+  color: #fff;
+  background: linear-gradient(135deg, #0e2a4d, #14739a);
+}
+
+.landing-grid {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.landing-role-card {
+  border-radius: 1rem;
+  padding: 1rem;
+  border: 1px solid #d6e4f4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  color: #17304f;
+  background: #fff;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  animation: landingRise 0.5s ease both;
+}
+
+.landing-role-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 24px #0b1f3b21;
+  border-color: #9bc4e4;
+}
+
+.landing-role-card p {
+  color: #4a617e;
+  font-size: 0.95rem;
+}
+
+.landing-role-btn {
+  white-space: nowrap;
+  padding: 0.45rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  background: #f2f8ff;
+  color: #0f4064;
+}
+
+.student-role { animation-delay: 0.05s; }
+.staff-role { animation-delay: 0.14s; }
+.admin-role { animation-delay: 0.22s; }
+
+@keyframes landingRise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .auth-body {
@@ -29,8 +154,28 @@ body {
   border-radius: 0.5rem;
 }
 
+.form-control,
+.form-select,
+.btn,
+th,
+td,
+.dropdown-item {
+  text-align: right;
+}
+
 .nav-link:hover {
   background-color: rgba(255, 255, 255, 0.15);
+}
+
+.sidebar .nav-link {
+  padding: 0.65rem 0.9rem;
+  transition: background-color 0.2s ease, transform 0.2s ease, padding 0.2s ease;
+}
+
+.sidebar .nav-link:hover,
+.sidebar .nav-link:focus {
+  background-color: rgba(255, 255, 255, 0.16);
+  transform: translateX(-3px);
 }
 
 .card {
@@ -48,10 +193,21 @@ body {
   background: #fff;
 }
 
+.interface-note {
+  color: #4d5f7c;
+  margin-bottom: 1rem;
+}
+
+.role-badge {
+  direction: ltr;
+  unicode-bidi: plaintext;
+}
+
 @media (max-width: 992px) {
   .app-body .sidebar {
     width: 90px;
     overflow: hidden;
+    transition: width 0.2s ease;
   }
 
   .app-body .sidebar a,
@@ -59,7 +215,30 @@ body {
     font-size: 0;
   }
 
+  .app-body .sidebar:hover,
+  .app-body .sidebar:focus-within {
+    width: 250px;
+    overflow: visible;
+  }
+
+  .app-body .sidebar:hover a,
+  .app-body .sidebar:hover small,
+  .app-body .sidebar:focus-within a,
+  .app-body .sidebar:focus-within small {
+    font-size: inherit;
+  }
+
   .app-body .sidebar a::first-letter {
     font-size: 1rem;
+  }
+
+  .landing-role-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .landing-role-btn {
+    align-self: stretch;
+    text-align: center;
   }
 }

@@ -1,0 +1,17 @@
+sequenceDiagram
+  actor Student as الطالب
+  participant Web as WebController
+  participant AppS as AppointmentService
+  participant Repo as AppointmentRepository
+  participant Notify as NotificationService
+  actor Staff as الموظف
+
+  Student->>Web: POST /appointments (حجز)
+  Web->>AppS: createAppointment(...)
+  AppS->>Repo: save(appointment)
+  AppS->>Notify: إشعار للموظف بطلب جديد
+  Staff->>Web: POST /appointments/:id/status
+  Web->>AppS: updateStatus(id, status)
+  AppS->>Repo: save(status)
+  AppS->>Notify: إشعار الطالب بتحديث الحالة
+  Web-->>Staff: نجاح العملية

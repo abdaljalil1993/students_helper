@@ -10,6 +10,12 @@ const controller = new WebController();
 router.use(attachCurrentUser);
 
 router.get("/", asyncHandler(controller.renderHome));
+router.get(
+  "/resources",
+  requireWebAuth,
+  requireWebRoles(UserRole.STUDENT),
+  asyncHandler(controller.renderResources)
+);
 
 router.get("/auth/login", asyncHandler(controller.renderLogin));
 router.post("/auth/login", asyncHandler(controller.login));
@@ -18,6 +24,12 @@ router.post("/auth/register", asyncHandler(controller.register));
 router.post("/auth/logout", asyncHandler(controller.logout));
 
 router.get("/dashboard", requireWebAuth, asyncHandler(controller.renderDashboard));
+router.get(
+  "/activity",
+  requireWebAuth,
+  requireWebRoles(UserRole.STUDENT),
+  asyncHandler(controller.renderStudentActivity)
+);
 
 router.get("/tickets", requireWebAuth, asyncHandler(controller.renderTickets));
 router.get("/tickets/new", requireWebAuth, requireWebRoles(UserRole.STUDENT), asyncHandler(controller.renderNewTicket));

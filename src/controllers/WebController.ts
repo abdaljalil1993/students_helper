@@ -21,6 +21,7 @@ import {
 import { setFlashError, setFlashSuccess } from "../middlewares/flash.middleware";
 import { paginate } from "../utils/paginate";
 import { UserService } from "../services/UserService";
+import { toArabicLabel } from "../utils/displayLabels";
 
 export class WebController {
   private readonly authService = new AuthService();
@@ -35,15 +36,61 @@ export class WebController {
   private readonly chatbotService = new ChatbotService();
 
   renderHome = async (_req: Request, res: Response) => {
-    return res.redirect("/dashboard");
+    return res.render("landing/index", {
+      title: "بوابة الدعم الجامعي",
+      layout: "layouts/landing",
+    });
   };
 
-  renderLogin = async (_req: Request, res: Response) => {
-    return res.render("auth/login", { title: "Login", layout: "layouts/auth" });
+  renderResources = async (_req: Request, res: Response) => {
+    return res.render("resources/index", {
+      title: "الملفات والروابط المفيدة",
+      resources: [
+        {
+          title: "نماذج الطلبات الجاهزة",
+          description: "روابط مباشرة إلى نماذج الطلبات الأكثر استخدامًا داخل المنصة.",
+          href: "/requests/new",
+          label: "فتح نموذج طلب",
+        },
+        {
+          title: "دليل سريع للطالب",
+          description: "ملخص مختصر يوضح أهم خطوات استخدام المنصة والخدمات المتاحة.",
+          href: "/faq",
+          label: "قراءة الدليل",
+        },
+        {
+          title: "تعليمات حجز المواعيد",
+          description: "خطوات بسيطة لحجز موعد مع أحد أعضاء الإدارة أو الخدمات الطلابية.",
+          href: "/appointments/new",
+          label: "حجز موعد الآن",
+        },
+        {
+          title: "روابط مهمة",
+          description: "الوصول السريع إلى لوحة التحكم، التذاكر، والإعلانات من مكان واحد.",
+          href: "/dashboard",
+          label: "فتح لوحة التحكم",
+        },
+      ],
+    });
+  };
+
+  renderLogin = async (req: Request, res: Response) => {
+    const portal = String(req.query.portal ?? "").toLowerCase();
+    const portalLabels: Record<string, string> = {
+      student: "بوابة الطالب",
+      staff: "بوابة الموظف",
+      admin: "بوابة الإدارة",
+    };
+
+    return res.render("auth/login", {
+      title: "تسجيل الدخول",
+      layout: "layouts/auth",
+      portalLabel: portalLabels[portal] ?? null,
+    });
   };
 
   renderRegister = async (_req: Request, res: Response) => {
-    return res.render("auth/register", { title: "Register", layout: "layouts/auth" });
+    return res.render("auth/register", { title: "إنشاء حساب", layout: "layouts/auth" });
   };
 
   login = async (req: Request, res: Response) => {
@@ -51,10 +98,10 @@ export class WebController {
     try {
       const result = await this.authService.login(email, password);
       res.cookie("token", result.token, { httpOnly: true, sameSite: "lax" });
-      setFlashSuccess(res, `Welcome back, ${result.user.fullName}`);
+      setFlashSuccess(res, `مرحبًا بعودتك، ${result.user.fullName}`);
       return res.redirect("/dashboard");
     } catch (error) {
-      setFlashError(res, error instanceof Error ? error.message : "Login failed");
+      setFlashError(res, error instanceof Error ? error.message : "فشل تسجيل الدخول");
       return res.redirect("/auth/login");
     }
   };
@@ -64,17 +111,17 @@ export class WebController {
     try {
       const result = await this.authService.register({ fullName, email, password, role: UserRole.STUDENT });
       res.cookie("token", result.token, { httpOnly: true, sameSite: "lax" });
-      setFlashSuccess(res, "Registration completed successfully");
+      setFlashSuccess(res, "تم إنشاء الحساب بنجاح");
       return res.redirect("/dashboard");
     } catch (error) {
-      setFlashError(res, error instanceof Error ? error.message : "Registration failed");
+      setFlashError(res, error instanceof Error ? error.message : "فشل إنشاء الحساب");
       return res.redirect("/auth/register");
     }
   };
 
   logout = async (_req: Request, res: Response) => {
     res.clearCookie("token");
-    setFlashSuccess(res, "You have been logged out");
+    setFlashSuccess(res, "تم تسجيل الخروج بنجاح");
     return res.redirect("/auth/login");
   };
 
@@ -89,7 +136,7 @@ export class WebController {
     if (req.user.role === UserRole.ADMIN) {
       const stats = await this.dashboardService.getStats();
       return res.render("dashboard/admin", {
-        title: "Admin Dashboard",
+        title: "لوحة تحكم الإدارة",
         stats,
         announcements: announcements.slice(0, 5),
         notifications: notifications.slice(0, 8),
@@ -103,13 +150,53 @@ export class WebController {
     const appointments = await this.appointmentService.getMyAppointments(req.user.id);
 
     return res.render("dashboard/student", {
-      title: "Dashboard",
+      title: "لوحة التحكم",
       tickets: tickets.slice(0, 5),
       appointments: appointments.slice(0, 5),
       announcements: announcements.slice(0, 5),
       notifications: notifications.slice(0, 8),
       ticketStatuses: TicketStatus,
       appointmentStatuses: AppointmentStatus,
+    });
+  };
+
+  renderStudentActivity = async (req: Request, res: Response) => {
+    if (!req.user) {
+      return res.redirect("/auth/login");
+    }
+
+    const [tickets, requests, appointments] = await Promise.all([
+      this.ticketService.getMyTickets(req.user.id),
+      this.requestService.getStudentRequests(req.user.id),
+      this.appointmentService.getMyAppointments(req.user.id),
+    ]);
+
+    const activities = [
+      ...tickets.map((ticket) => ({
+        title: `تذكرة #${ticket.id} - ${ticket.title}`,
+        description: `تم إنشاء تذكرة من فئة ${toArabicLabel(ticket.category)} وحالتها ${toArabicLabel(ticket.status)}.`,
+        date: ticket.createdAt,
+        href: `/tickets/${ticket.id}`,
+      })),
+      ...requests.map((request) => ({
+        title: `طلب #${request.id}`,
+        description: `تم إنشاء طلب من نوع ${toArabicLabel(request.type)} وحالته ${toArabicLabel(request.status)}.`,
+        date: request.createdAt,
+        href: `/requests`,
+      })),
+      ...appointments.map((appointment) => ({
+        title: `موعد #${appointment.id}`,
+        description: `تم حجز موعد مع ${appointment.staff.fullName} بتاريخ ${new Date(appointment.appointmentDate).toLocaleString("ar-EG")}.`,
+        date: appointment.createdAt,
+        href: `/appointments`,
+      })),
+    ]
+      .sort((left, right) => new Date(right.date).getTime() - new Date(left.date).getTime())
+      .slice(0, 5);
+
+    return res.render("activity/index", {
+      title: "سجل النشاط",
+      activities,
     });
   };
 
@@ -128,7 +215,7 @@ export class WebController {
     const paged = paginate(tickets, page, pageSize);
 
     return res.render("tickets/index", {
-      title: "Tickets",
+      title: "التذاكر",
       tickets: paged.items,
       pagination: paged.pagination,
       categories: TicketCategory,
@@ -145,12 +232,12 @@ export class WebController {
     const ticket = await this.ticketService.getTicketById(Number(req.params.id));
     if (req.user.role === UserRole.STUDENT && ticket.createdBy.id !== req.user.id) {
       return res.status(403).render("dashboard/forbidden", {
-        title: "Forbidden",
+        title: "الوصول مرفوض",
       });
     }
 
     return res.render("tickets/details", {
-      title: `Ticket #${ticket.id}`,
+      title: `التذكرة #${ticket.id}`,
       ticket,
       statuses: TicketStatus,
       isStaffView: req.user.role !== UserRole.STUDENT,
@@ -159,7 +246,7 @@ export class WebController {
 
   renderNewTicket = async (_req: Request, res: Response) => {
     return res.render("tickets/new", {
-      title: "Create Ticket",
+      title: "إنشاء تذكرة",
       categories: TicketCategory,
     });
   };
@@ -176,10 +263,10 @@ export class WebController {
         category: req.body.category,
         studentId: req.user.id,
       });
-      setFlashSuccess(res, "Ticket created successfully");
+      setFlashSuccess(res, "تم إنشاء التذكرة بنجاح");
       return res.redirect("/tickets");
     } catch (error) {
-      setFlashError(res, error instanceof Error ? error.message : "Ticket creation failed");
+      setFlashError(res, error instanceof Error ? error.message : "فشل إنشاء التذكرة");
       return res.redirect("/tickets/new");
     }
   };
@@ -199,9 +286,9 @@ export class WebController {
           responseMessage: req.body.responseMessage,
         }
       );
-      setFlashSuccess(res, "Ticket updated successfully");
+      setFlashSuccess(res, "تم تحديث التذكرة بنجاح");
     } catch (error) {
-      setFlashError(res, error instanceof Error ? error.message : "Ticket update failed");
+      setFlashError(res, error instanceof Error ? error.message : "فشل تحديث التذكرة");
     }
 
     return res.redirect("/tickets");
@@ -217,7 +304,7 @@ export class WebController {
     const pendingFAQs = req.user?.role === UserRole.ADMIN ? await this.faqService.getPendingFAQs() : [];
 
     return res.render("faq/index", {
-      title: "FAQs",
+      title: "الأسئلة الشائعة",
       faqs: filtered,
       pendingFAQs,
       search: q,
@@ -238,9 +325,9 @@ export class WebController {
         category: req.body.category,
         askedByName: profile.fullName,
       });
-      setFlashSuccess(res, "Your question was submitted. Admin will answer it soon.");
+      setFlashSuccess(res, "تم إرسال سؤالك وسيتم الرد عليه قريبًا من الإدارة.");
     } catch (error) {
-      setFlashError(res, error instanceof Error ? error.message : "Failed to submit question");
+      setFlashError(res, error instanceof Error ? error.message : "تعذر إرسال السؤال");
     }
     return res.redirect("/faq");
   };
@@ -257,9 +344,9 @@ export class WebController {
         category: req.body.category,
         answeredByName: profile.fullName,
       });
-      setFlashSuccess(res, "Question answered and published in FAQ");
+      setFlashSuccess(res, "تمت الإجابة على السؤال ونشره ضمن الأسئلة الشائعة");
     } catch (error) {
-      setFlashError(res, error instanceof Error ? error.message : "Failed to answer question");
+      setFlashError(res, error instanceof Error ? error.message : "تعذر نشر الإجابة على السؤال");
     }
     return res.redirect("/faq");
   };
@@ -271,9 +358,9 @@ export class WebController {
         answer: req.body.answer,
         category: req.body.category,
       });
-      setFlashSuccess(res, "FAQ created successfully");
+      setFlashSuccess(res, "تمت إضافة السؤال الشائع بنجاح");
     } catch (error) {
-      setFlashError(res, error instanceof Error ? error.message : "Failed to create FAQ");
+      setFlashError(res, error instanceof Error ? error.message : "تعذر إنشاء سؤال شائع");
     }
     return res.redirect("/faq");
   };
@@ -285,9 +372,9 @@ export class WebController {
         answer: req.body.answer,
         category: req.body.category,
       });
-      setFlashSuccess(res, "FAQ updated successfully");
+      setFlashSuccess(res, "تم تحديث السؤال الشائع بنجاح");
     } catch (error) {
-      setFlashError(res, error instanceof Error ? error.message : "Failed to update FAQ");
+      setFlashError(res, error instanceof Error ? error.message : "تعذر تحديث السؤال الشائع");
     }
     return res.redirect("/faq");
   };
@@ -295,9 +382,9 @@ export class WebController {
   deleteFAQ = async (req: Request, res: Response) => {
     try {
       await this.faqService.deleteFAQ(Number(req.params.id));
-      setFlashSuccess(res, "FAQ deleted successfully");
+      setFlashSuccess(res, "تم حذف السؤال الشائع بنجاح");
     } catch (error) {
-      setFlashError(res, error instanceof Error ? error.message : "Failed to delete FAQ");
+      setFlashError(res, error instanceof Error ? error.message : "تعذر حذف السؤال الشائع");
     }
     return res.redirect("/faq");
   };
@@ -309,7 +396,7 @@ export class WebController {
 
     const appointments = await this.appointmentService.getMyAppointments(req.user.id);
     return res.render("appointments/index", {
-      title: "Appointments",
+      title: "المواعيد",
       appointments,
       statuses: AppointmentStatus,
     });
@@ -320,7 +407,7 @@ export class WebController {
     const staffUsers = users.filter((user) => user.role === UserRole.STAFF || user.role === UserRole.ADMIN);
 
     return res.render("appointments/new", {
-      title: "Book Appointment",
+      title: "حجز موعد",
       staffUsers,
     });
   };
@@ -337,9 +424,9 @@ export class WebController {
         appointmentDate: req.body.appointmentDate,
         reason: req.body.reason,
       });
-      setFlashSuccess(res, "Appointment request submitted");
+      setFlashSuccess(res, "تم إرسال طلب الموعد بنجاح");
     } catch (error) {
-      setFlashError(res, error instanceof Error ? error.message : "Appointment request failed");
+      setFlashError(res, error instanceof Error ? error.message : "فشل إرسال طلب الموعد");
     }
 
     return res.redirect("/appointments");
@@ -348,9 +435,9 @@ export class WebController {
   updateAppointmentStatus = async (req: Request, res: Response) => {
     try {
       await this.appointmentService.updateStatus(Number(req.params.id), req.body.status);
-      setFlashSuccess(res, "Appointment status updated");
+      setFlashSuccess(res, "تم تحديث حالة الموعد");
     } catch (error) {
-      setFlashError(res, error instanceof Error ? error.message : "Failed to update appointment status");
+      setFlashError(res, error instanceof Error ? error.message : "تعذر تحديث حالة الموعد");
     }
     return res.redirect("/appointments");
   };
@@ -366,7 +453,7 @@ export class WebController {
         : await this.requestService.getAllRequests();
 
     return res.render("requests/index", {
-      title: "Administrative Requests",
+      title: "الطلبات الإدارية",
       requests,
       statuses: RequestStatus,
       isStaffView: req.user.role !== UserRole.STUDENT,
@@ -375,7 +462,7 @@ export class WebController {
 
   renderRequestForm = async (_req: Request, res: Response) => {
     return res.render("requests/new", {
-      title: "Create Request",
+      title: "إنشاء طلب",
       requestTypes: RequestType,
     });
   };
@@ -392,9 +479,9 @@ export class WebController {
         description: req.body.description,
         attachment: req.body.attachment,
       });
-      setFlashSuccess(res, "Request submitted successfully");
+      setFlashSuccess(res, "تم إرسال الطلب بنجاح");
     } catch (error) {
-      setFlashError(res, error instanceof Error ? error.message : "Request submission failed");
+      setFlashError(res, error instanceof Error ? error.message : "فشل إرسال الطلب");
     }
 
     return res.redirect("/requests");
@@ -403,9 +490,9 @@ export class WebController {
   updateRequestStatus = async (req: Request, res: Response) => {
     try {
       await this.requestService.updateStatus(Number(req.params.id), req.body.status);
-      setFlashSuccess(res, "Request status updated");
+      setFlashSuccess(res, "تم تحديث حالة الطلب");
     } catch (error) {
-      setFlashError(res, error instanceof Error ? error.message : "Failed to update request status");
+      setFlashError(res, error instanceof Error ? error.message : "تعذر تحديث حالة الطلب");
     }
     return res.redirect("/requests");
   };
@@ -413,7 +500,7 @@ export class WebController {
   renderAnnouncements = async (_req: Request, res: Response) => {
     const announcements = await this.announcementService.getAnnouncements();
     return res.render("announcements/index", {
-      title: "Announcements",
+      title: "الإعلانات",
       announcements,
       priorities: AnnouncementPriority,
     });
@@ -421,7 +508,7 @@ export class WebController {
 
   renderAnnouncementForm = async (_req: Request, res: Response) => {
     return res.render("announcements/new", {
-      title: "Create Announcement",
+      title: "إنشاء إعلان",
       audiences: AnnouncementAudience,
       priorities: AnnouncementPriority,
     });
@@ -440,17 +527,17 @@ export class WebController {
         priority: req.body.priority,
         createdById: req.user.id,
       });
-      setFlashSuccess(res, "Announcement published");
+      setFlashSuccess(res, "تم نشر الإعلان بنجاح");
       return res.redirect("/announcements");
     } catch (error) {
-      setFlashError(res, error instanceof Error ? error.message : "Announcement creation failed");
+      setFlashError(res, error instanceof Error ? error.message : "فشل إنشاء الإعلان");
       return res.redirect("/announcements/new");
     }
   };
 
   renderChatbot = async (_req: Request, res: Response) => {
     return res.render("chatbot/index", {
-      title: "Support Chatbot",
+      title: "المساعد الذكي",
       messages: [],
     });
   };
@@ -460,7 +547,7 @@ export class WebController {
     const result = await this.chatbotService.query(question);
 
     return res.render("chatbot/index", {
-      title: "Support Chatbot",
+      title: "المساعد الذكي",
       messages: [
         { role: "user", text: question },
         { role: "bot", text: result.answer },
@@ -475,7 +562,7 @@ export class WebController {
 
     const notifications = await this.notificationService.getMyNotifications(req.user.id);
     return res.render("dashboard/notifications", {
-      title: "Notifications",
+      title: "الإشعارات",
       notifications,
     });
   };
@@ -487,9 +574,9 @@ export class WebController {
 
     try {
       await this.notificationService.markAsRead(Number(req.params.id), req.user.id);
-      setFlashSuccess(res, "Notification marked as read");
+      setFlashSuccess(res, "تم تحديد الإشعار كمقروء");
     } catch (error) {
-      setFlashError(res, error instanceof Error ? error.message : "Unable to update notification");
+      setFlashError(res, error instanceof Error ? error.message : "تعذر تحديث حالة الإشعار");
     }
 
     return res.redirect("/notifications");
@@ -498,7 +585,7 @@ export class WebController {
   renderAdminUsers = async (_req: Request, res: Response) => {
     const users = await this.userService.getAllUsers();
     return res.render("admin/users", {
-      title: "Manage Users",
+      title: "إدارة المستخدمين",
       users,
       roles: UserRole,
     });
@@ -507,9 +594,9 @@ export class WebController {
   updateUserRole = async (req: Request, res: Response) => {
     try {
       await this.userService.assignRole(Number(req.params.id), req.body.role);
-      setFlashSuccess(res, "User role updated");
+      setFlashSuccess(res, "تم تحديث دور المستخدم");
     } catch (error) {
-      setFlashError(res, error instanceof Error ? error.message : "Failed to update role");
+      setFlashError(res, error instanceof Error ? error.message : "تعذر تحديث الدور");
     }
     return res.redirect("/admin/users");
   };
@@ -517,9 +604,9 @@ export class WebController {
   deleteUser = async (req: Request, res: Response) => {
     try {
       await this.userService.deleteUser(Number(req.params.id));
-      setFlashSuccess(res, "User deleted");
+      setFlashSuccess(res, "تم حذف المستخدم");
     } catch (error) {
-      setFlashError(res, error instanceof Error ? error.message : "Failed to delete user");
+      setFlashError(res, error instanceof Error ? error.message : "تعذر حذف المستخدم");
     }
     return res.redirect("/admin/users");
   };
@@ -533,7 +620,7 @@ export class WebController {
     ]);
 
     return res.render("admin/management", {
-      title: "Admin Management",
+      title: "إدارة النظام",
       tickets,
       faqs,
       requests,

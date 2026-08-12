@@ -1,0 +1,40 @@
+<div class="row g-4">
+  <div class="col-12">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <h2 class="h4 mb-2">الملفات والروابط المفيدة</h2>
+        <p class="interface-note mb-0">هذه الواجهة تجمع أهم النماذج والروابط المختصرة التي يحتاجها الطالب أو الموظف بسرعة.</p>
+      </div>
+    </div>
+  </div>
+
+  <% resources.forEach((resource) => { %>
+    <div class="col-md-6">
+      <div class="card border-0 shadow-sm h-100 resource-card">
+        <div class="card-body d-flex flex-column">
+          <div class="mb-3">
+            <h3 class="h5 mb-2"><%= resource.title %></h3>
+            <p class="text-secondary mb-0"><%= resource.description %></p>
+          </div>
+          <div class="mt-auto">
+            <a href="<%= resource.href %>" class="btn btn-primary"><%= resource.label %></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  <% }) %>
+
+  <!-- <div class="col-12">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <h3 class="h6 mb-3">اقتراحات للملفات القادمة</h3>
+        <ul class="mb-0">
+          <li>نموذج طلب إفادة قيد</li>
+          <li>نموذج طلب شهادة تخرج</li>
+          <li>دليل استخدام المنصة بصيغة PDF</li>
+          <li>تعليمات تقديم التذاكر والمواعيد</li>
+        </ul>
+      </div>
+    </div>
+  </div> -->
+</div>

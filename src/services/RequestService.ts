@@ -3,6 +3,7 @@ import { UserRepository } from "../repositories/UserRepository";
 import { ApiError } from "../utils/ApiError";
 import { RequestStatus, RequestType, UserRole } from "../entities/enums";
 import { NotificationService } from "./NotificationService";
+import { toArabicLabel } from "../utils/displayLabels";
 
 export class RequestService {
   private readonly requestRepository = new SupportRequestRepository();
@@ -27,7 +28,13 @@ export class RequestService {
       attachment: data.attachment ?? null,
     });
 
-    return this.requestRepository.save(request);
+    const saved = await this.requestRepository.save(request);
+    await this.notificationService.createNotification(
+      student.id,
+      `تم استلام طلبك رقم #${saved.id} من نوع ${toArabicLabel(saved.type)}.`
+    );
+
+    return saved;
   }
 
   getStudentRequests(studentId: number) {
@@ -49,7 +56,7 @@ export class RequestService {
 
     await this.notificationService.createNotification(
       request.student.id,
-      `Your request #${request.id} has been ${status}.`
+      `تم تحديث الطلب رقم #${request.id} إلى الحالة ${toArabicLabel(status)}.`
     );
 
     return updated;

@@ -1,31 +1,33 @@
 <aside class="sidebar border-end bg-dark text-white p-3">
-  <a href="/dashboard" class="text-white text-decoration-none d-block fs-5 fw-semibold mb-4">Support Portal</a>
+  <a href="/dashboard" class="text-white text-decoration-none d-block fs-5 fw-semibold mb-4">بوابة الدعم</a>
 
   <nav class="nav flex-column gap-1">
-    <a href="/dashboard" class="nav-link text-white">Dashboard</a>
-    <a href="/tickets" class="nav-link text-white">Tickets</a>
-    <a href="/faq" class="nav-link text-white">FAQs</a>
-    <a href="/appointments" class="nav-link text-white">Appointments</a>
-    <a href="/requests" class="nav-link text-white">Requests</a>
-    <a href="/announcements" class="nav-link text-white">Announcements</a>
-    <a href="/chatbot" class="nav-link text-white">Chatbot</a>
+    <a href="/dashboard" class="nav-link text-white">لوحة التحكم</a>
+    <a href="/tickets" class="nav-link text-white">التذاكر</a>
+    <a href="/faq" class="nav-link text-white">الأسئلة الشائعة</a>
+    <a href="/appointments" class="nav-link text-white">المواعيد</a>
+    <a href="/requests" class="nav-link text-white">الطلبات</a>
+    <a href="/announcements" class="nav-link text-white">الإعلانات</a>
+    <a href="/chatbot" class="nav-link text-white">المساعد الذكي</a>
     <% if (currentUser) { %>
-      <a href="/notifications" class="nav-link text-white">Notifications</a>
+      <a href="/notifications" class="nav-link text-white">الإشعارات</a>
     <% } %>
 
     <% if (currentUser && currentUser.role === 'ADMIN') { %>
       <hr class="text-secondary" />
-      <small class="text-secondary text-uppercase">Admin</small>
-      <a href="/admin/users" class="nav-link text-white">Manage Users</a>
-      <a href="/admin/management" class="nav-link text-white">Manage Modules</a>
-      <a href="/announcements/new" class="nav-link text-white">New Announcement</a>
+      <small class="text-secondary text-uppercase">الإدارة</small>
+      <a href="/admin/users" class="nav-link text-white">إدارة المستخدمين</a>
+      <a href="/admin/management" class="nav-link text-white">إدارة الوحدات</a>
+      <a href="/announcements/new" class="nav-link text-white">إعلان جديد</a>
     <% } %>
 
     <% if (currentUser && currentUser.role === 'STUDENT') { %>
       <hr class="text-secondary" />
-      <a href="/tickets/new" class="nav-link text-white">Create Ticket</a>
-      <a href="/appointments/new" class="nav-link text-white">Book Appointment</a>
-      <a href="/requests/new" class="nav-link text-white">Create Request</a>
+      <a href="/tickets/new" class="nav-link text-white">إنشاء تذكرة</a>
+      <a href="/appointments/new" class="nav-link text-white">حجز موعد</a>
+      <a href="/requests/new" class="nav-link text-white">إنشاء طلب</a>
+      <a href="/activity" class="nav-link text-white">سجل النشاط</a>
+      <a href="/resources" class="nav-link text-white">الملفات والروابط</a>
     <% } %>
   </nav>
 </aside>

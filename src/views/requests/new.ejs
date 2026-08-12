@@ -1,24 +1,25 @@
 <div class="card border-0 shadow-sm">
   <div class="card-body">
-    <h2 class="h4 mb-3">Create Administrative Request</h2>
+    <h2 class="h4 mb-2">إنشاء طلب إداري</h2>
+    <p class="interface-note">هذه الواجهة مخصصة لتقديم طلب إداري جديد ومتابعته حتى الإنجاز.</p>
     <form method="post" action="/requests" class="vstack gap-3">
       <div>
-        <label class="form-label">Request Type</label>
+        <label class="form-label">نوع الطلب</label>
         <select class="form-select" name="type" required>
           <% Object.keys(requestTypes).forEach((key) => { %>
-            <option value="<%= requestTypes[key] %>"><%= requestTypes[key] %></option>
+            <option value="<%= requestTypes[key] %>"><%= tLabel(requestTypes[key]) %></option>
           <% }) %>
         </select>
       </div>
       <div>
-        <label class="form-label">Description</label>
+        <label class="form-label">الوصف</label>
         <textarea class="form-control" rows="4" name="description" required></textarea>
       </div>
       <div>
-        <label class="form-label">Attachment URL (optional)</label>
+        <label class="form-label">رابط المرفق (اختياري)</label>
         <input class="form-control" type="text" name="attachment" />
       </div>
-      <button class="btn btn-primary" type="submit">Submit Request</button>
+      <button class="btn btn-primary" type="submit">إرسال الطلب</button>
     </form>
   </div>
 </div>

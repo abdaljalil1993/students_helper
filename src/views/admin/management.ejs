@@ -1,18 +1,19 @@
-<h2 class="h4 mb-3">Admin Module Management</h2>
+<h2 class="h4 mb-2">إدارة وحدات النظام</h2>
+<p class="interface-note">هذه الواجهة تمنح المشرف عرضًا سريعًا لأبرز عناصر النظام في كل وحدة.</p>
 <div class="row g-3">
   <div class="col-lg-6">
     <div class="card border-0 shadow-sm">
-      <div class="card-header bg-white fw-semibold">Tickets</div>
+      <div class="card-header bg-white fw-semibold">التذاكر</div>
       <ul class="list-group list-group-flush">
         <% tickets.slice(0, 8).forEach((t) => { %>
-          <li class="list-group-item">#<%= t.id %> - <%= t.title %> (<%= t.status %>)</li>
+          <li class="list-group-item">#<%= t.id %> - <%= t.title %> (<%= tLabel(t.status) %>)</li>
         <% }) %>
       </ul>
     </div>
   </div>
   <div class="col-lg-6">
     <div class="card border-0 shadow-sm">
-      <div class="card-header bg-white fw-semibold">FAQs</div>
+      <div class="card-header bg-white fw-semibold">الأسئلة الشائعة</div>
       <ul class="list-group list-group-flush">
         <% faqs.slice(0, 8).forEach((f) => { %>
           <li class="list-group-item"><%= f.question %></li>
@@ -22,20 +23,20 @@
   </div>
   <div class="col-lg-6">
     <div class="card border-0 shadow-sm">
-      <div class="card-header bg-white fw-semibold">Requests</div>
+      <div class="card-header bg-white fw-semibold">الطلبات</div>
       <ul class="list-group list-group-flush">
         <% requests.slice(0, 8).forEach((r) => { %>
-          <li class="list-group-item">#<%= r.id %> - <%= r.type %> (<%= r.status %>)</li>
+          <li class="list-group-item">#<%= r.id %> - <%= tLabel(r.type) %> (<%= tLabel(r.status) %>)</li>
         <% }) %>
       </ul>
     </div>
   </div>
   <div class="col-lg-6">
     <div class="card border-0 shadow-sm">
-      <div class="card-header bg-white fw-semibold">Announcements</div>
+      <div class="card-header bg-white fw-semibold">الإعلانات</div>
       <ul class="list-group list-group-flush">
         <% announcements.slice(0, 8).forEach((a) => { %>
-          <li class="list-group-item"><%= a.title %> - <%= a.priority %></li>
+          <li class="list-group-item"><%= a.title %> - <%= tLabel(a.priority) %></li>
         <% }) %>
       </ul>
     </div>

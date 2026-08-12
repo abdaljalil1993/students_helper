@@ -1,62 +1,72 @@
 <div class="row g-3">
   <div class="col-12 col-xl-8">
+    <h2 class="h4 mb-2">لوحة تحكم الطالب</h2>
+    <p class="interface-note">هذه الواجهة تساعدك على متابعة تذاكرك ومواعيدك وإشعاراتك من مكان واحد.</p>
     <div class="card border-0 shadow-sm mb-3">
-      <div class="card-header bg-white fw-semibold">My Tickets Summary</div>
+      <div class="card-header bg-white fw-semibold">ملخص التذاكر الخاصة بي</div>
       <div class="table-responsive">
         <table class="table table-hover mb-0">
           <thead>
-            <tr><th>ID</th><th>Title</th><th>Status</th><th>Category</th></tr>
+            <tr><th>المعرف</th><th>العنوان</th><th>الحالة</th><th>الفئة</th></tr>
           </thead>
           <tbody>
             <% tickets.forEach((ticket) => { %>
               <tr>
                 <td>#<%= ticket.id %></td>
                 <td><%= ticket.title %></td>
-                <td><span class="badge text-bg-secondary"><%= ticket.status %></span></td>
-                <td><%= ticket.category %></td>
+                <td><span class="badge text-bg-secondary"><%= tLabel(ticket.status) %></span></td>
+                <td><%= tLabel(ticket.category) %></td>
               </tr>
             <% }) %>
-            <% if (!tickets.length) { %><tr><td colspan="4" class="text-center text-secondary">No tickets found</td></tr><% } %>
+            <% if (!tickets.length) { %><tr><td colspan="4" class="text-center text-secondary">لا توجد تذاكر حالية</td></tr><% } %>
           </tbody>
         </table>
       </div>
     </div>
 
     <div class="card border-0 shadow-sm mb-3">
-      <div class="card-header bg-white fw-semibold">Active Appointments</div>
+      <div class="card-header bg-white fw-semibold">المواعيد النشطة</div>
       <ul class="list-group list-group-flush">
         <% appointments.forEach((appointment) => { %>
           <li class="list-group-item d-flex justify-content-between">
-            <span><%= new Date(appointment.appointmentDate).toLocaleString() %> with <%= appointment.staff.fullName %></span>
-            <span class="badge text-bg-warning"><%= appointment.status %></span>
+            <span><%= new Date(appointment.appointmentDate).toLocaleString('ar-EG') %> مع <%= appointment.staff.fullName %></span>
+            <span class="badge text-bg-warning"><%= tLabel(appointment.status) %></span>
           </li>
         <% }) %>
-        <% if (!appointments.length) { %><li class="list-group-item text-secondary">No appointments</li><% } %>
+        <% if (!appointments.length) { %><li class="list-group-item text-secondary">لا توجد مواعيد حالية</li><% } %>
       </ul>
     </div>
   </div>
 
   <div class="col-12 col-xl-4">
     <div class="card border-0 shadow-sm mb-3">
-      <div class="card-header bg-white fw-semibold">Latest Announcements</div>
+      <div class="card-header bg-white fw-semibold">أحدث الإعلانات</div>
       <ul class="list-group list-group-flush">
         <% announcements.forEach((item) => { %>
           <li class="list-group-item">
             <div class="fw-semibold"><%= item.title %></div>
-            <small class="text-secondary"><%= item.priority %></small>
+            <small class="text-secondary"><%= tLabel(item.priority) %></small>
           </li>
         <% }) %>
       </ul>
     </div>
 
     <div class="card border-0 shadow-sm">
-      <div class="card-header bg-white fw-semibold">Notifications</div>
+      <div class="card-header bg-white fw-semibold">الإشعارات</div>
       <ul class="list-group list-group-flush">
         <% notifications.forEach((n) => { %>
           <li class="list-group-item <%= n.isRead ? '' : 'list-group-item-info' %>"><%= n.message %></li>
         <% }) %>
-        <% if (!notifications.length) { %><li class="list-group-item text-secondary">No notifications</li><% } %>
+        <% if (!notifications.length) { %><li class="list-group-item text-secondary">لا توجد إشعارات جديدة</li><% } %>
       </ul>
+    </div>
+
+    <div class="card border-0 shadow-sm mt-3">
+      <div class="card-header bg-white fw-semibold">سجل النشاط</div>
+      <div class="card-body">
+        <p class="interface-note">صفحة مختصرة تعرض آخر الإجراءات التي قمت بها داخل المنصة.</p>
+        <a href="/activity" class="btn btn-outline-primary">عرض السجل الكامل</a>
+      </div>
     </div>
   </div>
 </div>

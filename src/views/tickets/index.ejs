@@ -1,33 +1,36 @@
 <div class="d-flex justify-content-between align-items-center mb-3">
-  <h2 class="h4 mb-0">Tickets</h2>
-  <% if (!isStaffView) { %><a href="/tickets/new" class="btn btn-primary">Create Ticket</a><% } %>
+  <div>
+    <h2 class="h4 mb-1">التذاكر</h2>
+    <p class="interface-note mb-0">هذه الواجهة لفتح تذاكر الدعم ومتابعة حالتها والردود عليها.</p>
+  </div>
+  <% if (!isStaffView) { %><a href="/tickets/new" class="btn btn-primary">إنشاء تذكرة</a><% } %>
 </div>
 
 <div class="card border-0 shadow-sm">
   <div class="table-responsive">
     <table class="table table-hover mb-0">
       <thead>
-        <tr><th>ID</th><th>Title</th><th>Category</th><th>Status</th><th>Owner</th><th>Actions</th></tr>
+        <tr><th>المعرف</th><th>العنوان</th><th>الفئة</th><th>الحالة</th><th>المالك</th><th>الإجراءات</th></tr>
       </thead>
       <tbody>
         <% tickets.forEach((ticket) => { %>
           <tr>
             <td>#<%= ticket.id %></td>
             <td><%= ticket.title %></td>
-            <td><%= ticket.category %></td>
-            <td><span class="badge text-bg-secondary"><%= ticket.status %></span></td>
+            <td><%= tLabel(ticket.category) %></td>
+            <td><span class="badge text-bg-secondary"><%= tLabel(ticket.status) %></span></td>
             <td><%= ticket.createdBy ? ticket.createdBy.fullName : '-' %></td>
             <td>
-              <a href="/tickets/<%= ticket.id %>" class="btn btn-sm btn-outline-secondary">Details</a>
+              <a href="/tickets/<%= ticket.id %>" class="btn btn-sm btn-outline-secondary">التفاصيل</a>
               <% if (isStaffView) { %>
                 <form method="post" action="/tickets/<%= ticket.id %>/update" class="d-flex flex-wrap gap-2">
                   <select name="status" class="form-select form-select-sm w-auto" required>
                     <% Object.keys(statuses).forEach((key) => { %>
-                      <option value="<%= statuses[key] %>" <%= statuses[key] === ticket.status ? 'selected' : '' %>><%= statuses[key] %></option>
+                      <option value="<%= statuses[key] %>" <%= statuses[key] === ticket.status ? 'selected' : '' %>><%= tLabel(statuses[key]) %></option>
                     <% }) %>
                   </select>
-                  <input name="responseMessage" class="form-control form-control-sm w-auto" placeholder="Response" />
-                  <button class="btn btn-sm btn-outline-primary" type="submit">Update</button>
+                  <input name="responseMessage" class="form-control form-control-sm w-auto" placeholder="الرد" />
+                  <button class="btn btn-sm btn-outline-primary" type="submit">تحديث</button>
                 </form>
               <% } %>
             </td>
@@ -41,11 +44,11 @@
 <nav class="mt-3">
   <ul class="pagination">
     <li class="page-item <%= pagination.hasPrev ? '' : 'disabled' %>">
-      <a class="page-link" href="?page=<%= pagination.currentPage - 1 %>&pageSize=<%= pagination.pageSize %>">Previous</a>
+      <a class="page-link" href="?page=<%= pagination.currentPage - 1 %>&pageSize=<%= pagination.pageSize %>">السابق</a>
     </li>
-    <li class="page-item disabled"><span class="page-link">Page <%= pagination.currentPage %> / <%= pagination.totalPages %></span></li>
+    <li class="page-item disabled"><span class="page-link">الصفحة <%= pagination.currentPage %> / <%= pagination.totalPages %></span></li>
     <li class="page-item <%= pagination.hasNext ? '' : 'disabled' %>">
-      <a class="page-link" href="?page=<%= pagination.currentPage + 1 %>&pageSize=<%= pagination.pageSize %>">Next</a>
+      <a class="page-link" href="?page=<%= pagination.currentPage + 1 %>&pageSize=<%= pagination.pageSize %>">التالي</a>
     </li>
   </ul>
 </nav>

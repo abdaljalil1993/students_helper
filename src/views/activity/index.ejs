@@ -1,0 +1,32 @@
+<div class="row g-4">
+  <div class="col-12">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <h2 class="h4 mb-2">سجل النشاط</h2>
+        <p class="interface-note mb-0">هذه الواجهة تعرض آخر خمس إجراءات قمت بها داخل المنصة بشكل مرتب وواضح.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <% if (activities.length) { %>
+          <div class="list-group list-group-flush">
+            <% activities.forEach((activity) => { %>
+              <a href="<%= activity.href %>" class="list-group-item list-group-item-action d-flex justify-content-between align-items-start">
+                <div class="me-3">
+                  <div class="fw-semibold"><%= activity.title %></div>
+                  <div class="text-secondary small"><%= activity.description %></div>
+                </div>
+                <small class="text-nowrap text-secondary"><%= new Date(activity.date).toLocaleString('ar-EG') %></small>
+              </a>
+            <% }) %>
+          </div>
+        <% } else { %>
+          <p class="text-secondary mb-0">لا يوجد نشاط بعد لعرضه.</p>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>

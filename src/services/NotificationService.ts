@@ -20,6 +20,10 @@ export class NotificationService {
     return this.notificationRepository.findForUser(userId);
   }
 
+  getUnreadCount(userId: number) {
+    return this.notificationRepository.countUnread(userId);
+  }
+
   async markAsRead(notificationId: number, userId: number) {
     const notification = await this.notificationRepository.markAsRead(notificationId, userId);
     if (!notification) {

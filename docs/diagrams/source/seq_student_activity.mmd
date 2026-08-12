@@ -1,0 +1,18 @@
+sequenceDiagram
+  actor Student as الطالب
+  participant Web as WebController
+  participant TicketS as TicketService
+  participant RequestS as RequestService
+  participant AppS as AppointmentService
+  participant View as Activity View
+
+  Student->>Web: GET /activity
+  Web->>TicketS: getMyTickets(studentId)
+  Web->>RequestS: getStudentRequests(studentId)
+  Web->>AppS: getMyAppointments(studentId)
+  TicketS-->>Web: tickets
+  RequestS-->>Web: requests
+  AppS-->>Web: appointments
+  Web->>Web: دمج وترتيب حسب التاريخ وأخذ آخر 5
+  Web-->>View: render(activities)
+  View-->>Student: عرض سجل النشاط

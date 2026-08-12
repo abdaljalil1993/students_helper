@@ -1,0 +1,16 @@
+sequenceDiagram
+  actor User as المستخدم
+  participant Landing as صفحة الهبوط
+  participant Login as صفحة تسجيل الدخول
+  participant Web as WebController
+  participant Auth as AuthService
+  participant DB as قاعدة البيانات
+
+  User->>Landing: اختيار بوابة (طالب/موظف/إدارة)
+  Landing->>Login: GET /auth/login?portal=...
+  User->>Web: POST /auth/login
+  Web->>Auth: login(email, password)
+  Auth->>DB: جلب المستخدم والتحقق
+  DB-->>Auth: بيانات المستخدم
+  Auth-->>Web: token + user
+  Web-->>User: Cookie + تحويل إلى /dashboard

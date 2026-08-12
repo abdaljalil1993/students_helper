@@ -1,22 +1,26 @@
 <div class="row g-3 mb-3">
+  <div class="col-12">
+    <h2 class="h4 mb-2">لوحة تحكم الإدارة</h2>
+    <p class="interface-note">هذه الواجهة تمنح الإدارة نظرة سريعة على مؤشرات النظام وحالة الخدمات.</p>
+  </div>
   <div class="col-md-3">
     <div class="card border-0 shadow-sm card-stat">
-      <div class="card-body"><div class="text-secondary">Total Users</div><div class="display-6 fw-semibold"><%= stats.totalUsers %></div></div>
+      <div class="card-body"><div class="text-secondary">إجمالي المستخدمين</div><div class="display-6 fw-semibold"><%= stats.totalUsers %></div></div>
     </div>
   </div>
   <div class="col-md-3">
     <div class="card border-0 shadow-sm card-stat">
-      <div class="card-body"><div class="text-secondary">Pending Requests</div><div class="display-6 fw-semibold"><%= stats.pendingRequests %></div></div>
+      <div class="card-body"><div class="text-secondary">الطلبات قيد المعالجة</div><div class="display-6 fw-semibold"><%= stats.pendingRequests %></div></div>
     </div>
   </div>
   <div class="col-md-3">
     <div class="card border-0 shadow-sm card-stat">
-      <div class="card-body"><div class="text-secondary">Active Appointments</div><div class="display-6 fw-semibold"><%= stats.activeAppointments %></div></div>
+      <div class="card-body"><div class="text-secondary">المواعيد النشطة</div><div class="display-6 fw-semibold"><%= stats.activeAppointments %></div></div>
     </div>
   </div>
   <div class="col-md-3">
     <div class="card border-0 shadow-sm card-stat">
-      <div class="card-body"><div class="text-secondary">Ticket Status Groups</div><div class="display-6 fw-semibold"><%= stats.ticketsByStatus.length %></div></div>
+      <div class="card-body"><div class="text-secondary">حالات التذاكر</div><div class="display-6 fw-semibold"><%= stats.ticketsByStatus.length %></div></div>
     </div>
   </div>
 </div>
@@ -24,11 +28,11 @@
 <div class="row g-3">
   <div class="col-lg-6">
     <div class="card border-0 shadow-sm">
-      <div class="card-header bg-white fw-semibold">Tickets by Status</div>
+      <div class="card-header bg-white fw-semibold">التذاكر حسب الحالة</div>
       <div class="card-body">
         <ul class="list-group list-group-flush">
           <% stats.ticketsByStatus.forEach((item) => { %>
-            <li class="list-group-item d-flex justify-content-between"><span><%= item.status %></span><span class="fw-semibold"><%= item.count %></span></li>
+            <li class="list-group-item d-flex justify-content-between"><span><%= tLabel(item.status) %></span><span class="fw-semibold"><%= item.count %></span></li>
           <% }) %>
         </ul>
       </div>
@@ -36,11 +40,11 @@
   </div>
   <div class="col-lg-6">
     <div class="card border-0 shadow-sm">
-      <div class="card-header bg-white fw-semibold">Most Common Ticket Categories</div>
+      <div class="card-header bg-white fw-semibold">أكثر فئات التذاكر شيوعًا</div>
       <div class="card-body">
         <ul class="list-group list-group-flush">
           <% stats.mostCommonTicketCategories.forEach((item) => { %>
-            <li class="list-group-item d-flex justify-content-between"><span><%= item.category %></span><span class="fw-semibold"><%= item.count %></span></li>
+            <li class="list-group-item d-flex justify-content-between"><span><%= tLabel(item.category) %></span><span class="fw-semibold"><%= item.count %></span></li>
           <% }) %>
         </ul>
       </div>

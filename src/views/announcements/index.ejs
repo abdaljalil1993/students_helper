@@ -1,7 +1,10 @@
 <div class="d-flex justify-content-between align-items-center mb-3">
-  <h2 class="h4 mb-0">Announcements</h2>
+  <div>
+    <h2 class="h4 mb-1">الإعلانات</h2>
+    <p class="interface-note mb-0">هذه الواجهة تعرض آخر الإعلانات الأكاديمية والإدارية المهمة للطلبة.</p>
+  </div>
   <% if (currentUser && currentUser.role === 'ADMIN') { %>
-    <a href="/announcements/new" class="btn btn-primary">New Announcement</a>
+    <a href="/announcements/new" class="btn btn-primary">إعلان جديد</a>
   <% } %>
 </div>
 
@@ -12,10 +15,10 @@
         <div class="card-body">
           <div class="d-flex justify-content-between align-items-center mb-2">
             <h3 class="h5 mb-0"><%= announcement.title %></h3>
-            <span class="badge text-bg-warning"><%= announcement.priority %></span>
+            <span class="badge text-bg-warning"><%= tLabel(announcement.priority) %></span>
           </div>
           <p class="text-secondary mb-2"><%= announcement.content %></p>
-          <small class="text-muted">Audience: <%= announcement.targetAudience %></small>
+          <small class="text-muted">الفئة المستهدفة: <%= tLabel(announcement.targetAudience) %></small>
         </div>
       </div>
     </div>
